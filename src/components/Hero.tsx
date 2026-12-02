@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Target, Compass, Megaphone } from 'lucide-react';
+import { Sparkles, Target, Compass, Megaphone } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 import { InfinityBackground } from './InfinityBackground';
 
@@ -54,24 +54,6 @@ export const Hero: React.FC<HeroProps> = () => {
             <p className="text-lg sm:text-xl text-brand-charcoal-light/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
               {COMPANY_INFO.heroSubheadline}
             </p>
-
-            {/* CTA Action Buttons */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 sm:gap-5">
-              <Link
-                to="/portfolio"
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-brand-blue to-brand-cyan text-white font-semibold text-base shadow-brand-lg hover:shadow-brand hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center space-x-3 group"
-              >
-                <span>Explore Our Work</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-
-              <Link
-                to="/contact"
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-brand-charcoal font-semibold text-base border-2 border-brand-charcoal/15 hover:border-brand-blue hover:text-brand-blue hover:bg-brand-light/50 transition-all duration-300 flex items-center justify-center space-x-2"
-              >
-                <span>Let's Start a Project</span>
-              </Link>
-            </div>
 
             {/* Agency Value Highlights */}
             <div className="pt-8 border-t border-brand-light-gray/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">

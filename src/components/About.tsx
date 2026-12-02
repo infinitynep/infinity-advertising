@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { 
   CheckCircle2, 
-  Building2, 
   Printer, 
-  Video, 
-  Palette, 
   TrendingUp, 
   Award, 
   Sparkles,
@@ -12,7 +9,7 @@ import {
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
-import { COMPANY_INFO, SISTER_FACILITIES } from '../data/companyData';
+import { SISTER_FACILITIES } from '../data/companyData';
 
 interface AboutProps {
   onLearnMore?: () => void;
@@ -79,103 +76,48 @@ export const About: React.FC<AboutProps> = () => {
         </div>
 
         {/* Core Narrative & Agency Methodology */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          <div className="lg:col-span-7 space-y-6 text-brand-charcoal/80 text-base leading-relaxed">
+        <div className="mt-12 space-y-6 text-brand-charcoal/80 text-base leading-relaxed">
+          <div className="max-w-3xl space-y-6">
             <p>
               We provide a better platform to display a precise brand recognition of our clients' products and services. We deliver valuable advertising solutions with our original strategic methods and creative thinking, backed up by execution and technical excellence.
             </p>
             <p>
               Providing organizations with our sales-driven inspirations has helped them achieve all their marketing objectives. Through our careful and innovative sellable creative work, we inspire brand loyalty, impress target audiences with original designs, and enhance brand equity.
             </p>
-
-            {/* 6 Core Competencies Grid */}
-            <div className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {pillars.map((pillar, idx) => {
-                const IconComponent = pillar.icon;
-                return (
-                  <div 
-                    key={idx}
-                    className="p-4 rounded-xl bg-brand-light/60 hover:bg-brand-light border border-brand-light-gray transition-colors duration-200"
-                  >
-                    <div className="flex items-center space-x-3 mb-1.5">
-                      <IconComponent className={`w-5 h-5 ${pillar.color}`} />
-                      <h4 className="font-bold text-sm text-brand-charcoal">{pillar.title}</h4>
-                    </div>
-                    <p className="text-xs text-brand-charcoal/70 leading-normal pl-8">
-                      {pillar.desc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Toggle to view Sister Production Facilities */}
-            <div className="pt-4">
-              <button
-                type="button"
-                onClick={() => setShowSisterEntities(!showSisterEntities)}
-                className="inline-flex items-center space-x-2 text-sm font-semibold text-brand-blue hover:text-brand-cyan transition-colors"
-              >
-                <span>{showSisterEntities ? 'Hide Audio-Visual Studio Facility' : 'Explore Dedicated Audio-Visual Studio Facility'}</span>
-                {showSisterEntities ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </button>
-            </div>
           </div>
 
-          {/* Right Column: Visual Infographic & Agency Profile Snapshot */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-3xl bg-gradient-to-br from-brand-charcoal to-brand-charcoal-dark text-white p-8 shadow-card relative overflow-hidden">
-              {/* Subtle background decoration */}
-              <div className="absolute top-0 right-0 -translate-y-6 translate-x-6 w-32 h-32 bg-brand-blue/20 rounded-full blur-2xl" />
-              
-              <div className="relative z-10 space-y-6">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-xs uppercase tracking-widest text-brand-cyan font-bold">Agency Credentials</span>
-                  <span className="text-xs text-white/60">Kathmandu, Nepal</span>
+          {/* 6 Core Competencies Grid */}
+          <div className="pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pillars.map((pillar, idx) => {
+              const IconComponent = pillar.icon;
+              return (
+                <div 
+                  key={idx}
+                  className="p-4 rounded-xl bg-brand-light/60 hover:bg-brand-light border border-brand-light-gray transition-colors duration-200"
+                >
+                  <div className="flex items-center space-x-3 mb-1.5">
+                    <IconComponent className={`w-5 h-5 ${pillar.color}`} />
+                    <h4 className="font-bold text-sm text-brand-charcoal">{pillar.title}</h4>
+                  </div>
+                  <p className="text-xs text-brand-charcoal/70 leading-normal pl-8">
+                    {pillar.desc}
+                  </p>
                 </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-3">
-                    <Building2 className="w-5 h-5 text-brand-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-xs text-white/60">Registered Office</div>
-                      <div className="text-sm font-medium text-white">{COMPANY_INFO.address}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-3">
-                    <Palette className="w-5 h-5 text-brand-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-xs text-white/60">Core Expertise</div>
-                      <div className="text-sm font-medium text-white">Brand Development • ATL & BTL Advertising • Event Management</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-3">
-                    <Video className="w-5 h-5 text-brand-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-xs text-white/60">Production Ecosystem</div>
-                      <div className="text-sm font-medium text-white">Dedicated Audio-Visual Studio & Creative Production Facilities</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-white/10">
-                  <div className="italic text-xs text-white/70">
-                    "{COMPANY_INFO.tagline}"
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Factual Disclaimer Card */}
-            <div className="p-4 rounded-xl bg-brand-light border border-brand-light-gray text-xs text-brand-charcoal/70">
-              <strong className="text-brand-charcoal font-semibold block mb-1">Authentic Agency Profile</strong>
-              Information on this website is drawn strictly from Infinity Advertising Pvt. Ltd.'s official records and verified corporate documentation.
-            </div>
+              );
+            })}
           </div>
 
+          {/* Toggle to view Sister Production Facilities */}
+          <div className="pt-4">
+            <button
+              type="button"
+              onClick={() => setShowSisterEntities(!showSisterEntities)}
+              className="inline-flex items-center space-x-2 text-sm font-semibold text-brand-blue hover:text-brand-cyan transition-colors"
+            >
+              <span>{showSisterEntities ? 'Hide Audio-Visual Studio Facility' : 'Explore Dedicated Audio-Visual Studio Facility'}</span>
+              {showSisterEntities ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
 
         {/* Collapsible Sister Facilities Section */}

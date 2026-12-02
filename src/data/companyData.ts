@@ -234,6 +234,19 @@ export const PEOPLE_VALUES = [
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
+    id: "project-13",
+    title: "Nepal Telecom Festive Offer — 30 Mbps NT Fiber Internet",
+    client: "Tech — Nepal Telecom",
+    category: "Digital Campaigns",
+    image: "/assets/portfolio/nepal-telecom-festive-offer.jpg",
+    summary: "Good news! 🎉 Considering your demand, Nepal Telecom's 30 Mbps NT Fiber Internet offer period has been extended.",
+    challenge: "Communicating the extended annual fiber internet festive promotion clearly across diverse digital and social platforms to drive immediate household adoption.",
+    solution: "Crafted a vibrant festive visual campaign highlighting the Rs. 4,999/year 30 Mbps Fiber Internet offer with relatable Nepali cultural illustration and bold bilingual callouts.",
+    deliverables: ["Festive Social Media Campaign", "Digital Promotional Poster", "Bilingual Offer Creative"],
+    year: "2056",
+    isDemo: false
+  },
+  {
     id: "project-1",
     title: "Corporate Identity & Collateral Design",
     client: "Healthcare Solutions Partner",

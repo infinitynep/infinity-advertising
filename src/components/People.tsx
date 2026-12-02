@@ -65,19 +65,6 @@ export const People: React.FC = () => {
           })}
         </div>
 
-        {/* Abstract Collaborative Work Statement */}
-        <div className="mt-16 p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-brand-charcoal to-brand-charcoal-dark text-white shadow-premium flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center md:text-left">
-            <h4 className="text-xl font-bold text-white">An In-House Collaborative Model</h4>
-            <p className="text-sm text-white/70 max-w-2xl">
-              From creative concept directors and copywriters to pre-press technicians and video editors, our specialists work side-by-side to ensure seamless project delivery.
-            </p>
-          </div>
-          <div className="shrink-0 flex items-center space-x-2 text-xs font-semibold px-4 py-2 rounded-full bg-white/10 text-brand-cyan border border-white/10">
-            <span>Kathmandu Based Team</span>
-          </div>
-        </div>
-
       </div>
     </section>
   );
