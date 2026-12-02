@@ -14,43 +14,47 @@ export const SEO: React.FC<SEOProps> = ({
   ogType = 'website'
 }) => {
   useEffect(() => {
-    // Update Page Title
-    const fullTitle = title.includes('Infinity Advertising') 
-      ? title 
+    const fullTitle = title.includes('Infinity Advertising')
+      ? title
       : `${title} | Infinity Advertising Pvt. Ltd.`;
     document.title = fullTitle;
 
-    // Update Meta Description
-    let metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute('content', description);
-    } else {
-      metaDescription = document.createElement('meta');
-      metaDescription.setAttribute('name', 'description');
-      metaDescription.setAttribute('content', description);
-      document.head.appendChild(metaDescription);
-    }
+    const updateMetaName = (name: string, content: string) => {
+      let tag = document.querySelector(`meta[name="${name}"]`);
+      if (tag) {
+        tag.setAttribute('content', content);
+      } else {
+        tag = document.createElement('meta');
+        tag.setAttribute('name', name);
+        tag.setAttribute('content', content);
+        document.head.appendChild(tag);
+      }
+    };
 
-    // Update Canonical URL
+    updateMetaName('title', fullTitle);
+    updateMetaName('description', description);
+
     const canonicalUrl = `https://www.infinityadv.com.np${canonicalPath}`;
     let linkCanonical = document.querySelector('link[rel="canonical"]');
     if (linkCanonical) {
       linkCanonical.setAttribute('href', canonicalUrl);
     }
 
-    // Update Open Graph Tags
-    const updateOg = (property: string, content: string) => {
-      let tag = document.querySelector(`meta[property="${property}"]`);
+    const updateMetaProperty = (property: string, content: string) => {
+      const tag = document.querySelector(`meta[property="${property}"]`);
       if (tag) {
         tag.setAttribute('content', content);
       }
     };
 
-    updateOg('og:title', fullTitle);
-    updateOg('og:description', description);
-    updateOg('og:url', canonicalUrl);
-    updateOg('og:type', ogType);
+    updateMetaProperty('og:title', fullTitle);
+    updateMetaProperty('og:description', description);
+    updateMetaProperty('og:url', canonicalUrl);
+    updateMetaProperty('og:type', ogType);
 
+    updateMetaName('twitter:title', fullTitle);
+    updateMetaName('twitter:description', description);
+    updateMetaName('twitter:url', canonicalUrl);
   }, [title, description, canonicalPath, ogType]);
 
   return null;
