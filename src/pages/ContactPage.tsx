@@ -1,23 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Clock, 
-  Send, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  Send,
+  AlertCircle,
   ExternalLink,
-  Building2,
   Copy,
   Check,
   ChevronRight,
-  Sparkles
+  ArrowRight,
 } from 'lucide-react';
-import { COMPANY_INFO, SERVICES } from '../data/companyData';
+import { COMPANY_INFO } from '../data/companyData';
 import { SEO } from '../components/SEO';
-import { InfinityBackground } from '../components/InfinityBackground';
+import { Reveal } from '../components/Reveal';
 
 export const ContactPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -25,453 +23,617 @@ export const ContactPage: React.FC = () => {
   const preselectedProject = searchParams.get('project') || '';
 
   const [formData, setFormData] = useState({
-    name: '',
+    fullName: '',
     email: '',
     phone: '',
-    service: preselectedService || 'Brand Development',
-    message: preselectedProject ? `I am interested in discussing a project similar to: ${preselectedProject}` : ''
+    company: '',
+    subject: preselectedService || '',
+    message: preselectedProject
+      ? `I would like to discuss a project similar to: ${preselectedProject}`
+      : '',
   });
-
-  useEffect(() => {
-    if (preselectedService) {
-      setFormData(prev => ({ ...prev, service: preselectedService }));
-    }
-    if (preselectedProject) {
-      setFormData(prev => ({ 
-        ...prev, 
-        message: `I am interested in discussing a project similar to: ${preselectedProject}` 
-      }));
-    }
-  }, [preselectedService, preselectedProject]);
+  const [trackedParams, setTrackedParams] = useState(`${preselectedService}|${preselectedProject}`);
+  const currentParams = `${preselectedService}|${preselectedProject}`;
+  if (currentParams !== trackedParams) {
+    setTrackedParams(currentParams);
+    setFormData((prev) => ({
+      ...prev,
+      subject: preselectedService || prev.subject,
+      message: preselectedProject
+        ? `I would like to discuss a project similar to: ${preselectedProject}`
+        : prev.message,
+    }));
+  }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submissionState, setSubmissionState] = useState<'idle' | 'submitted'>('idle');
-  const [copiedInfo, setCopiedInfo] = useState<string | null>(null);
+  const [draftPrepared, setDraftPrepared] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.name.trim()) newErrors.name = 'Full name is required.';
+    if (!formData.fullName.trim()) {
+      newErrors.fullName = 'Please enter your full name.';
+    }
     if (!formData.email.trim()) {
-      newErrors.email = 'Email address is required.';
+      newErrors.email = 'Please enter your email address.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address.';
     }
     if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required.';
+      newErrors.phone = 'Please enter your phone number.';
+    }
+    if (!formData.subject.trim()) {
+      newErrors.subject = 'Please enter a subject for your inquiry.';
     }
     if (!formData.message.trim()) {
-      newErrors.message = 'Please provide details about your project.';
+      newErrors.message = 'Please describe your inquiry or project brief.';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  const buildMailtoHref = () => {
+    const mailSubject = encodeURIComponent(
+      `[Website Inquiry] ${formData.subject} — ${formData.fullName}`
+    );
+    const mailBody = encodeURIComponent(
+      `Hello Infinity Advertising Pvt. Ltd.,\n\n` +
+        `Full Name: ${formData.fullName}\n` +
+        `Email Address: ${formData.email}\n` +
+        `Phone Number: ${formData.phone}\n` +
+        `Company / Organization: ${formData.company || 'Not specified'}\n` +
+        `Subject: ${formData.subject}\n\n` +
+        `Message:\n${formData.message}\n`
+    );
+    return `mailto:${COMPANY_INFO.email}?subject=${mailSubject}&body=${mailBody}`;
+  };
+
+  const buildPlainInquiryText = () =>
+    `Full Name: ${formData.fullName}\n` +
+    `Email Address: ${formData.email}\n` +
+    `Phone Number: ${formData.phone}\n` +
+    `Company / Organization: ${formData.company || 'Not specified'}\n` +
+    `Subject: ${formData.subject}\n\n` +
+    `Message:\n${formData.message}`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    setSubmissionState('submitted');
+
+    setDraftPrepared(true);
+    window.location.href = buildMailtoHref();
   };
 
-  const handleMailtoDirect = () => {
-    const subject = encodeURIComponent(`Project Inquiry: ${formData.service} - ${formData.name || 'New Client'}`);
-    const body = encodeURIComponent(
-      `Hello Infinity Advertising,\n\n` +
-      `I would like to inquire about your ${formData.service} services.\n\n` +
-      `Client Name: ${formData.name}\n` +
-      `Email: ${formData.email}\n` +
-      `Phone: ${formData.phone}\n` +
-      `Service: ${formData.service}\n\n` +
-      `Project Brief:\n${formData.message}\n\n` +
-      `Looking forward to hearing from your team.\n`
-    );
-    window.location.href = `mailto:${COMPANY_INFO.email}?subject=${subject}&body=${body}`;
-  };
-
-  const handleCopy = (text: string, label: string) => {
+  const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
-    setCopiedInfo(label);
-    setTimeout(() => setCopiedInfo(null), 2500);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2500);
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="bg-white text-brand-charcoal">
       <SEO
-        title="Contact Us — Start a Project with Infinity Advertising"
-        description="Get in touch with Infinity Advertising Pvt. Ltd. at Blue Star Complex, 6th Floor (609), Tripureshwor, Kathmandu, Nepal. Call +977-1-5347277 or email infinity.nep@gmail.com."
+        title="Contact Us | Start a Conversation — Infinity Advertising"
+        description="Get in touch with Infinity Advertising Pvt. Ltd. at Blue Star Complex, 6th Floor (609), Tripureshwor, Kathmandu, Nepal. Phone: +977-1-5347277, Email: infinity.nep@gmail.com."
         canonicalPath="/contact"
       />
 
-      {/* Hero Header */}
-      <section className="relative pt-12 pb-16 lg:pt-20 lg:pb-24 bg-gradient-to-b from-brand-light/60 via-white to-white overflow-hidden">
-        <InfinityBackground variant="hero" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <nav className="flex items-center space-x-2 text-xs font-semibold text-brand-charcoal/60 mb-6" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-brand-blue transition-colors">Home</Link>
+      {/* =================================================================== */}
+      {/* HERO SECTION                                                        */}
+      {/* =================================================================== */}
+      <section className="pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-brand-light-gray/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav
+            className="flex items-center space-x-2 text-xs font-medium text-brand-charcoal/55 mb-10"
+            aria-label="Breadcrumb"
+          >
+            <Link to="/" className="hover:text-brand-blue transition-colors">
+              Home
+            </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-brand-blue">Contact</span>
+            <span className="text-brand-charcoal font-semibold">Contact</span>
           </nav>
 
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-blue/10 border border-brand-blue/20 text-brand-blue text-xs font-bold tracking-wide mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-brand-cyan" />
-              <span>Direct Agency Communication</span>
+          <div className="animate-fade-up max-w-3xl space-y-5">
+            <div className="flex items-center space-x-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-blue">
+              <span className="w-8 h-[1px] bg-brand-blue" />
+              <span>CONTACT</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-brand-charcoal tracking-tight leading-tight">
-              Let's Create{' '}
-              <span className="text-gradient">Something Extraordinary.</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-[4rem] font-extrabold text-brand-charcoal tracking-[-0.03em] leading-[1.08]">
+              Let’s Start a Conversation.
             </h1>
 
-            <p className="mt-6 text-lg sm:text-xl text-brand-charcoal-light leading-relaxed">
-              Reach out directly to discuss your brand development, ATL/BTL advertising campaigns, or event management requirements in Kathmandu and across Nepal.
+            <p className="text-base sm:text-xl text-brand-charcoal/75 leading-relaxed max-w-2xl">
+              Whether you are launching a new brand, planning an advertising campaign, or coordinating an upcoming event, we invite you to share your requirements with our Kathmandu team.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Main Content Grid */}
-      <section className="pb-28">
+      {/* =================================================================== */}
+      {/* CONTACT DETAILS, MAP & INQUIRY FORM                                 */}
+      {/* =================================================================== */}
+      <section className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            
-            {/* Left Column: Official Contact Cards & Map */}
-            <div className="lg:col-span-5 space-y-6">
-              
-              <div className="p-8 rounded-3xl bg-white border border-brand-light-gray shadow-card space-y-6">
-                <div className="flex items-center space-x-3 pb-4 border-b border-brand-light-gray">
-                  <div className="w-10 h-10 rounded-2xl bg-brand-blue/10 flex items-center justify-center text-brand-blue">
-                    <Building2 className="w-5 h-5" />
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Left Column: Direct Details & Verified Map */}
+            <div className="lg:col-span-5 space-y-10">
+              <Reveal>
+                <div className="space-y-6">
                   <div>
-                    <h2 className="font-bold text-lg text-brand-charcoal">{COMPANY_INFO.name}</h2>
-                    <p className="text-xs text-brand-charcoal/60">Creative Advertising Agency</p>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-blue mb-2">
+                      HEADQUARTERS
+                    </div>
+                    <h2 className="text-2xl font-extrabold text-brand-charcoal">
+                      {COMPANY_INFO.name}
+                    </h2>
                   </div>
-                </div>
 
-                <div className="space-y-4">
-                  {/* Address */}
-                  <div className="flex items-start justify-between group">
-                    <div className="flex items-start space-x-3">
-                      <MapPin className="w-5 h-5 text-brand-blue shrink-0 mt-0.5" />
+                  <div className="border-t border-brand-light-gray divide-y divide-brand-light-gray">
+                    {/* Address */}
+                    <div className="py-4 flex items-start justify-between gap-4">
+                      <div className="flex items-start space-x-3">
+                        <MapPin className="w-4 h-4 text-brand-blue shrink-0 mt-1" />
+                        <div className="text-sm text-brand-charcoal/85 leading-relaxed">
+                          Blue Star Complex, 6th Floor (609),
+                          <br />
+                          Tripureshwor, Kathmandu, Nepal
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(COMPANY_INFO.address, 'address')}
+                        className="p-1.5 text-brand-charcoal/45 hover:text-brand-blue transition-colors"
+                        aria-label="Copy office address"
+                        title="Copy address"
+                      >
+                        {copiedKey === 'address' ? (
+                          <Check className="w-4 h-4 text-brand-blue" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Phone */}
+                    <div className="py-4 flex items-start justify-between gap-4">
+                      <div className="flex items-start space-x-3">
+                        <Phone className="w-4 h-4 text-brand-blue shrink-0 mt-1" />
+                        <div>
+                          <div className="text-[11px] uppercase tracking-wider text-brand-charcoal/50 font-semibold">
+                            Telephone
+                          </div>
+                          <a
+                            href={`tel:${COMPANY_INFO.phone.replace(/[^0-9+]/g, '')}`}
+                            className="text-sm font-semibold text-brand-charcoal hover:text-brand-blue transition-colors"
+                          >
+                            {COMPANY_INFO.phone}
+                          </a>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(COMPANY_INFO.phone, 'phone')}
+                        className="p-1.5 text-brand-charcoal/45 hover:text-brand-blue transition-colors"
+                        aria-label="Copy phone number"
+                        title="Copy phone number"
+                      >
+                        {copiedKey === 'phone' ? (
+                          <Check className="w-4 h-4 text-brand-blue" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Email */}
+                    <div className="py-4 flex items-start justify-between gap-4">
+                      <div className="flex items-start space-x-3">
+                        <Mail className="w-4 h-4 text-brand-blue shrink-0 mt-1" />
+                        <div>
+                          <div className="text-[11px] uppercase tracking-wider text-brand-charcoal/50 font-semibold">
+                            Email
+                          </div>
+                          <a
+                            href={`mailto:${COMPANY_INFO.email}`}
+                            className="text-sm font-semibold text-brand-charcoal hover:text-brand-blue transition-colors"
+                          >
+                            {COMPANY_INFO.email}
+                          </a>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(COMPANY_INFO.email, 'email')}
+                        className="p-1.5 text-brand-charcoal/45 hover:text-brand-blue transition-colors"
+                        aria-label="Copy email address"
+                        title="Copy email address"
+                      >
+                        {copiedKey === 'email' ? (
+                          <Check className="w-4 h-4 text-brand-blue" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Office Hours */}
+                    <div className="py-4 flex items-start space-x-3">
+                      <Clock className="w-4 h-4 text-brand-blue shrink-0 mt-1" />
                       <div>
-                        <div className="text-xs font-semibold text-brand-charcoal/60">Corporate Headquarters</div>
-                        <div className="text-sm font-medium text-brand-charcoal mt-0.5">
-                          {COMPANY_INFO.address}
+                        <div className="text-[11px] uppercase tracking-wider text-brand-charcoal/50 font-semibold">
+                          Studio Hours
+                        </div>
+                        <div className="text-sm text-brand-charcoal/80">
+                          {COMPANY_INFO.workingHours}
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(COMPANY_INFO.address, 'address')}
-                      className="p-1.5 rounded-lg text-brand-charcoal/40 hover:text-brand-blue hover:bg-brand-light transition-colors"
-                      title="Copy Address"
+                  </div>
+                </div>
+              </Reveal>
+
+              {/* Verified Map Embed */}
+              <Reveal delay={80}>
+                <div className="border border-brand-light-gray rounded-sm overflow-hidden bg-white">
+                  <div className="px-4 py-3 bg-[#F2F4F6] border-b border-brand-light-gray flex items-center justify-between text-xs">
+                    <span className="font-semibold text-brand-charcoal">
+                      Tripureshwor, Kathmandu Location
+                    </span>
+                    <a
+                      href={COMPANY_INFO.googleMapsLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-1 font-semibold text-brand-blue hover:underline"
                     >
-                      {copiedInfo === 'address' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                    </button>
+                      <span>Open in Google Maps</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                  <div className="aspect-[16/10] w-full bg-[#F2F4F6]">
+                    <iframe
+                      title="Infinity Advertising Pvt. Ltd. Office Location Map"
+                      src={COMPANY_INFO.googleMapsEmbed}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen={false}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+
+            {/* Right Column: Accessible Inquiry Form with Honest Email Fallback */}
+            <div className="lg:col-span-7">
+              <Reveal delay={60}>
+                <div className="p-6 sm:p-10 bg-[#F2F4F6]/65 border border-brand-light-gray rounded-sm space-y-8">
+                  <div className="space-y-2 border-b border-brand-light-gray pb-6">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal">
+                      Project Inquiry Form
+                    </h2>
+                    <p className="text-sm text-brand-charcoal/70 leading-relaxed">
+                      Complete the fields below to prepare your inquiry email to{' '}
+                      <a
+                        href={`mailto:${COMPANY_INFO.email}`}
+                        className="text-brand-blue font-medium hover:underline"
+                      >
+                        {COMPANY_INFO.email}
+                      </a>
+                      .
+                    </p>
                   </div>
 
-                  {/* Phone */}
-                  <div className="flex items-start justify-between group">
-                    <div className="flex items-start space-x-3">
-                      <Phone className="w-5 h-5 text-brand-blue shrink-0 mt-0.5" />
-                      <div>
-                        <div className="text-xs font-semibold text-brand-charcoal/60">Telephone</div>
-                        <a
-                          href={`tel:${COMPANY_INFO.phone.replace(/[^0-9+]/g, '')}`}
-                          className="text-sm font-bold text-brand-blue hover:underline mt-0.5 block"
-                        >
-                          {COMPANY_INFO.phone}
-                        </a>
+                  {/* Honest Email Fallback Notice (shown only after validation passes & mailto triggers) */}
+                  {draftPrepared && (
+                    <div
+                      role="status"
+                      className="p-5 bg-white border-l-2 border-brand-blue space-y-3 text-sm"
+                    >
+                      <div className="font-bold text-brand-charcoal">
+                        Email Draft Ready in Your Email Client
                       </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(COMPANY_INFO.phone, 'phone')}
-                      className="p-1.5 rounded-lg text-brand-charcoal/40 hover:text-brand-blue hover:bg-brand-light transition-colors"
-                      title="Copy Phone"
-                    >
-                      {copiedInfo === 'phone' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </div>
-
-                  {/* Email */}
-                  <div className="flex items-start justify-between group">
-                    <div className="flex items-start space-x-3">
-                      <Mail className="w-5 h-5 text-brand-blue shrink-0 mt-0.5" />
-                      <div>
-                        <div className="text-xs font-semibold text-brand-charcoal/60">Email Inquiries</div>
+                      <p className="text-xs sm:text-sm text-brand-charcoal/75 leading-relaxed">
+                        This static website does not submit messages directly to an automated backend server. If your email app did not open automatically, please click{' '}
+                        <strong>Open Email App</strong> below, copy your inquiry text, or send directly to{' '}
                         <a
                           href={`mailto:${COMPANY_INFO.email}`}
-                          className="text-sm font-bold text-brand-blue hover:underline mt-0.5 block"
+                          className="text-brand-blue font-semibold hover:underline"
                         >
                           {COMPANY_INFO.email}
                         </a>
-                        <div className="text-[11px] text-brand-charcoal/50 mt-0.5">
-                          Alt: {COMPANY_INFO.altEmail}
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(COMPANY_INFO.email, 'email')}
-                      className="p-1.5 rounded-lg text-brand-charcoal/40 hover:text-brand-blue hover:bg-brand-light transition-colors"
-                      title="Copy Email"
-                    >
-                      {copiedInfo === 'email' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </div>
-
-                  {/* Hours */}
-                  <div className="flex items-start space-x-3 pt-2 border-t border-brand-light-gray/60">
-                    <Clock className="w-5 h-5 text-brand-cyan shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-xs font-semibold text-brand-charcoal/60">Working Hours</div>
-                      <div className="text-xs text-brand-charcoal/80 mt-0.5">
-                        {COMPANY_INFO.workingHours}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Map Embed */}
-              <div className="rounded-3xl overflow-hidden bg-white border border-brand-light-gray shadow-card">
-                <div className="p-4 bg-brand-light border-b border-brand-light-gray flex items-center justify-between text-xs font-bold text-brand-charcoal">
-                  <span>Tripureshwor, Kathmandu Headquarters</span>
-                  <a
-                    href="https://maps.app.goo.gl/cww8nFSZc7pE3bqFA"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-brand-blue hover:underline inline-flex items-center space-x-1"
-                  >
-                    <span>Open in Google Maps</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-                <div className="aspect-[16/9] w-full bg-brand-light-gray/30">
-                  <iframe
-                    title="Infinity Advertising Office Location Map"
-                    src={COMPANY_INFO.googleMapsEmbed}
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen={false}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-              </div>
-
-            </div>
-
-            {/* Right Column: Interactive Form */}
-            <div className="lg:col-span-7">
-              <div className="p-8 sm:p-10 rounded-3xl bg-white border border-brand-light-gray shadow-card">
-                
-                <div className="mb-8">
-                  <h2 className="text-2xl font-bold text-brand-charcoal">
-                    Start Your Project Inquiry
-                  </h2>
-                  <p className="text-xs sm:text-sm text-brand-charcoal/70 mt-1">
-                    Fill out the form below or open directly in your mail application.
-                  </p>
-                </div>
-
-                {submissionState === 'submitted' ? (
-                  <div className="p-6 sm:p-8 rounded-2xl bg-brand-light border border-brand-blue/30 space-y-4 animate-fadeIn">
-                    <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-brand-charcoal">
-                        Thank you, {formData.name}!
-                      </h3>
-                      <p className="text-xs sm:text-sm text-brand-charcoal/80 mt-1.5 leading-relaxed">
-                        Your inquiry regarding <strong>{formData.service}</strong> has been prepared. To ensure immediate transmission directly to our executive mailbox (<strong>{COMPANY_INFO.email}</strong>), please click below to send via your email client.
+                        .
                       </p>
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <a
+                          href={buildMailtoHref()}
+                          className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full bg-brand-charcoal text-white text-xs font-semibold hover:bg-brand-blue transition-colors"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>Open Email App</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(buildPlainInquiryText(), 'inquiry')}
+                          className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full border border-brand-charcoal/25 bg-white text-brand-charcoal text-xs font-semibold hover:border-brand-blue hover:text-brand-blue transition-colors"
+                        >
+                          {copiedKey === 'inquiry' ? (
+                            <Check className="w-3.5 h-3.5 text-brand-blue" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {copiedKey === 'inquiry' ? 'Inquiry Copied' : 'Copy Inquiry Text'}
+                          </span>
+                        </button>
+                      </div>
                     </div>
+                  )}
 
-                    <div className="p-4 rounded-xl bg-white border border-brand-light-gray text-xs space-y-1">
-                      <div><strong>Service:</strong> {formData.service}</div>
-                      <div><strong>Contact:</strong> {formData.phone} • {formData.email}</div>
-                      <div className="truncate"><strong>Brief:</strong> {formData.message}</div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={handleMailtoDirect}
-                        className="px-6 py-3 rounded-full bg-gradient-to-r from-brand-blue to-brand-cyan text-white text-xs font-bold shadow-brand flex items-center justify-center space-x-2"
-                      >
-                        <span>Send Now via Email Client</span>
-                        <ExternalLink className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubmissionState('idle');
-                          setFormData({ name: '', email: '', phone: '', service: 'Brand Development', message: '' });
-                        }}
-                        className="px-5 py-3 rounded-full bg-white border border-brand-light-gray text-brand-charcoal text-xs font-semibold hover:bg-brand-light"
-                      >
-                        Submit Another Inquiry
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                    
-                    {/* Name Field */}
-                    <div>
-                      <label htmlFor="contact-name" className="block text-xs font-bold uppercase tracking-wider text-brand-charcoal/80 mb-1.5">
-                        Your Name / Organization <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="e.g. Suman Shrestha (Company Name)"
-                        className={`w-full px-4 py-3 rounded-xl bg-brand-light/50 border text-sm text-brand-charcoal placeholder:text-brand-charcoal/40 focus:outline-none focus:bg-white transition-all ${
-                          errors.name ? 'border-red-400 focus:border-red-500' : 'border-brand-light-gray focus:border-brand-blue'
-                        }`}
-                      />
-                      {errors.name && (
-                        <p className="mt-1 text-xs text-red-500 flex items-center space-x-1">
-                          <AlertCircle className="w-3 h-3" />
-                          <span>{errors.name}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Email & Phone Dual Column */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      {/* Full Name */}
                       <div>
-                        <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-wider text-brand-charcoal/80 mb-1.5">
-                          Email Address <span className="text-red-500">*</span>
+                        <label
+                          htmlFor="contact-fullName"
+                          className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-2"
+                        >
+                          Full Name <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          id="contact-fullName"
+                          type="text"
+                          value={formData.fullName}
+                          onChange={(e) => {
+                            setFormData({ ...formData, fullName: e.target.value });
+                            if (errors.fullName) setErrors({ ...errors, fullName: '' });
+                          }}
+                          aria-invalid={Boolean(errors.fullName)}
+                          aria-describedby={errors.fullName ? 'error-fullName' : undefined}
+                          placeholder="Your full name"
+                          className={`w-full px-4 py-3 text-sm bg-white border rounded-sm focus:outline-none focus:border-brand-blue transition-colors ${
+                            errors.fullName ? 'border-red-500' : 'border-brand-light-gray'
+                          }`}
+                        />
+                        {errors.fullName && (
+                          <p
+                            id="error-fullName"
+                            className="mt-1.5 text-xs text-red-600 flex items-center space-x-1"
+                          >
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{errors.fullName}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Email Address */}
+                      <div>
+                        <label
+                          htmlFor="contact-email"
+                          className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-2"
+                        >
+                          Email Address <span className="text-red-600">*</span>
                         </label>
                         <input
                           id="contact-email"
                           type="email"
                           value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="you@company.com.np"
-                          className={`w-full px-4 py-3 rounded-xl bg-brand-light/50 border text-sm text-brand-charcoal placeholder:text-brand-charcoal/40 focus:outline-none focus:bg-white transition-all ${
-                            errors.email ? 'border-red-400 focus:border-red-500' : 'border-brand-light-gray focus:border-brand-blue'
+                          onChange={(e) => {
+                            setFormData({ ...formData, email: e.target.value });
+                            if (errors.email) setErrors({ ...errors, email: '' });
+                          }}
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? 'error-email' : undefined}
+                          placeholder="name@company.com"
+                          className={`w-full px-4 py-3 text-sm bg-white border rounded-sm focus:outline-none focus:border-brand-blue transition-colors ${
+                            errors.email ? 'border-red-500' : 'border-brand-light-gray'
                           }`}
                         />
                         {errors.email && (
-                          <p className="mt-1 text-xs text-red-500 flex items-center space-x-1">
-                            <AlertCircle className="w-3 h-3" />
+                          <p
+                            id="error-email"
+                            className="mt-1.5 text-xs text-red-600 flex items-center space-x-1"
+                          >
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                             <span>{errors.email}</span>
                           </p>
                         )}
                       </div>
+                    </div>
 
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      {/* Phone Number */}
                       <div>
-                        <label htmlFor="contact-phone" className="block text-xs font-bold uppercase tracking-wider text-brand-charcoal/80 mb-1.5">
-                          Phone Number <span className="text-red-500">*</span>
+                        <label
+                          htmlFor="contact-phone"
+                          className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-2"
+                        >
+                          Phone Number <span className="text-red-600">*</span>
                         </label>
                         <input
                           id="contact-phone"
                           type="tel"
                           value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          placeholder="+977-98XXXXXXXX"
-                          className={`w-full px-4 py-3 rounded-xl bg-brand-light/50 border text-sm text-brand-charcoal placeholder:text-brand-charcoal/40 focus:outline-none focus:bg-white transition-all ${
-                            errors.phone ? 'border-red-400 focus:border-red-500' : 'border-brand-light-gray focus:border-brand-blue'
+                          onChange={(e) => {
+                            setFormData({ ...formData, phone: e.target.value });
+                            if (errors.phone) setErrors({ ...errors, phone: '' });
+                          }}
+                          aria-invalid={Boolean(errors.phone)}
+                          aria-describedby={errors.phone ? 'error-phone' : undefined}
+                          placeholder="+977-98..."
+                          className={`w-full px-4 py-3 text-sm bg-white border rounded-sm focus:outline-none focus:border-brand-blue transition-colors ${
+                            errors.phone ? 'border-red-500' : 'border-brand-light-gray'
                           }`}
                         />
                         {errors.phone && (
-                          <p className="mt-1 text-xs text-red-500 flex items-center space-x-1">
-                            <AlertCircle className="w-3 h-3" />
+                          <p
+                            id="error-phone"
+                            className="mt-1.5 text-xs text-red-600 flex items-center space-x-1"
+                          >
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                             <span>{errors.phone}</span>
                           </p>
                         )}
                       </div>
+
+                      {/* Company / Organization */}
+                      <div>
+                        <label
+                          htmlFor="contact-company"
+                          className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-2"
+                        >
+                          Company / Organization
+                        </label>
+                        <input
+                          id="contact-company"
+                          type="text"
+                          value={formData.company}
+                          onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                          placeholder="Organization name"
+                          className="w-full px-4 py-3 text-sm bg-white border border-brand-light-gray rounded-sm focus:outline-none focus:border-brand-blue transition-colors"
+                        />
+                      </div>
                     </div>
 
-                    {/* Service Selection */}
+                    {/* Subject */}
                     <div>
-                      <label htmlFor="contact-service" className="block text-xs font-bold uppercase tracking-wider text-brand-charcoal/80 mb-1.5">
-                        Required Service
-                      </label>
-                      <select
-                        id="contact-service"
-                        value={formData.service}
-                        onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-brand-light/50 border border-brand-light-gray text-sm text-brand-charcoal focus:outline-none focus:bg-white focus:border-brand-blue transition-all"
+                      <label
+                        htmlFor="contact-subject"
+                        className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-2"
                       >
-                        {SERVICES.map((s) => (
-                          <option key={s.id} value={s.title}>
-                            {s.title}
-                          </option>
-                        ))}
-                        <option value="360 Integrated Campaign">360° Integrated Campaign (ATL + BTL + Digital)</option>
-                        <option value="Audio Visual & TVC Production">Audio Visual & TVC Production</option>
-                        <option value="Other Creative Inquiry">Other Creative Inquiry</option>
-                      </select>
+                        Subject <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        id="contact-subject"
+                        type="text"
+                        value={formData.subject}
+                        onChange={(e) => {
+                          setFormData({ ...formData, subject: e.target.value });
+                          if (errors.subject) setErrors({ ...errors, subject: '' });
+                        }}
+                        aria-invalid={Boolean(errors.subject)}
+                        aria-describedby={errors.subject ? 'error-subject' : undefined}
+                        placeholder="e.g. Brand Development, Advertising Campaign, Event Management"
+                        className={`w-full px-4 py-3 text-sm bg-white border rounded-sm focus:outline-none focus:border-brand-blue transition-colors ${
+                          errors.subject ? 'border-red-500' : 'border-brand-light-gray'
+                        }`}
+                      />
+                      {errors.subject && (
+                        <p
+                          id="error-subject"
+                          className="mt-1.5 text-xs text-red-600 flex items-center space-x-1"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{errors.subject}</span>
+                        </p>
+                      )}
                     </div>
 
-                    {/* Project Details */}
+                    {/* Message */}
                     <div>
-                      <label htmlFor="contact-message" className="block text-xs font-bold uppercase tracking-wider text-brand-charcoal/80 mb-1.5">
-                        Project Details / Requirements <span className="text-red-500">*</span>
+                      <label
+                        htmlFor="contact-message"
+                        className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-2"
+                      >
+                        Message <span className="text-red-600">*</span>
                       </label>
                       <textarea
                         id="contact-message"
-                        rows={4}
+                        rows={5}
                         value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        placeholder="Tell us about your brand, key objectives, timeline, or preferred advertising channels..."
-                        className={`w-full px-4 py-3 rounded-xl bg-brand-light/50 border text-sm text-brand-charcoal placeholder:text-brand-charcoal/40 focus:outline-none focus:bg-white transition-all resize-y ${
-                          errors.message ? 'border-red-400 focus:border-red-500' : 'border-brand-light-gray focus:border-brand-blue'
+                        onChange={(e) => {
+                          setFormData({ ...formData, message: e.target.value });
+                          if (errors.message) setErrors({ ...errors, message: '' });
+                        }}
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? 'error-message' : undefined}
+                        placeholder="Share your goals, timeline, or campaign requirements..."
+                        className={`w-full px-4 py-3 text-sm bg-white border rounded-sm focus:outline-none focus:border-brand-blue transition-colors resize-none ${
+                          errors.message ? 'border-red-500' : 'border-brand-light-gray'
                         }`}
                       />
                       {errors.message && (
-                        <p className="mt-1 text-xs text-red-500 flex items-center space-x-1">
-                          <AlertCircle className="w-3 h-3" />
+                        <p
+                          id="error-message"
+                          className="mt-1.5 text-xs text-red-600 flex items-center space-x-1"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                           <span>{errors.message}</span>
                         </p>
                       )}
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
+                    <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                       <button
                         type="submit"
-                        className="w-full sm:w-auto flex-1 px-8 py-3.5 rounded-full bg-gradient-to-r from-brand-blue to-brand-cyan text-white text-sm font-bold shadow-brand hover:shadow-brand-lg hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
+                        className="inline-flex items-center space-x-2.5 px-8 py-4 rounded-full bg-brand-charcoal text-white text-sm font-semibold hover:bg-brand-blue transition-colors duration-200"
                       >
+                        <span>Send Inquiry</span>
                         <Send className="w-4 h-4" />
-                        <span>Submit Project Brief</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={handleMailtoDirect}
-                        className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-brand-light border border-brand-light-gray text-brand-charcoal text-xs font-semibold hover:bg-brand-light-gray transition-colors flex items-center justify-center space-x-2"
-                        title="Open in your default email software"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 text-brand-blue" />
-                        <span>Send via Email Client</span>
-                      </button>
+                      <span className="text-xs text-brand-charcoal/55">
+                        Opens your configured email client addressed to {COMPANY_INFO.email}
+                      </span>
                     </div>
-
-                    <p className="text-[11px] text-brand-charcoal/50 text-center pt-2">
-                      Direct agency communications guaranteed • Inquiries: +977-1-5347277
-                    </p>
                   </form>
-                )}
-
-              </div>
+                </div>
+              </Reveal>
             </div>
-
           </div>
         </div>
       </section>
 
+      {/* =================================================================== */}
+      {/* FINAL INVITATION CTA                                                */}
+      {/* =================================================================== */}
+      <section className="py-20 lg:py-28 bg-[#F2F4F6] border-t border-brand-light-gray/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+              <div className="max-w-2xl space-y-4">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-blue">
+                  EXPLORE FURTHER
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-charcoal tracking-tight leading-[1.12]">
+                  Ready When You Are.
+                </h2>
+                <p className="text-base text-brand-charcoal/70 leading-relaxed">
+                  Review our full service capabilities or reach us directly by phone at{' '}
+                  <a
+                    href={`tel:${COMPANY_INFO.phone.replace(/[^0-9+]/g, '')}`}
+                    className="text-brand-charcoal font-semibold hover:text-brand-blue"
+                  >
+                    {COMPANY_INFO.phone}
+                  </a>
+                  .
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 shrink-0">
+                <Link
+                  to="/services"
+                  className="inline-flex items-center space-x-2 px-7 py-3.5 rounded-full bg-brand-charcoal text-white text-sm font-semibold hover:bg-brand-blue transition-colors group"
+                >
+                  <span>Explore Services</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  to="/portfolio"
+                  className="inline-flex items-center space-x-2 px-7 py-3.5 rounded-full border border-brand-charcoal/25 text-brand-charcoal text-sm font-semibold hover:border-brand-blue hover:text-brand-blue transition-colors"
+                >
+                  <span>View Portfolio</span>
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
     </div>
   );
 };
+
+export default ContactPage;

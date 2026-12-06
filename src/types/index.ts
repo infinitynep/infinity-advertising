@@ -55,4 +55,5 @@ export interface ArticleItem {
   tags: string[];
   image: string;
   featured?: boolean;
+  isSample?: boolean;
 }

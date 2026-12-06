@@ -1,17 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  Clock, 
-  Calendar, 
-  Sparkles, 
-  Search, 
-  ChevronRight,
-  BookOpen
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, Search } from 'lucide-react';
 import { ARTICLES } from '../data/companyData';
 import { SEO } from '../components/SEO';
-import { InfinityBackground } from '../components/InfinityBackground';
+import { Reveal } from '../components/Reveal';
 
 export const InsightsPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -22,105 +14,102 @@ export const InsightsPage: React.FC = () => {
     'All',
     'Branding',
     'Advertising',
-    'Digital Marketing',
     'Creative Thinking',
     'Event Management',
-    'Industry Insights'
+    'Industry Insights',
   ];
 
   const featuredArticle = ARTICLES.find((a) => a.featured) || ARTICLES[0];
 
   const filteredArticles = ARTICLES.filter((article) => {
     const matchesCategory = selectedCategory === 'All' || article.category === selectedCategory;
-    const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          article.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          article.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch =
+      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesCategory && matchesSearch;
   });
 
   const displayedArticles = filteredArticles.slice(0, visibleCount);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="bg-white text-brand-charcoal">
       <SEO
-        title="Insights & Perspectives — Creative Advertising Articles"
-        description="Explore ideas, creative perspectives and insights from the world of branding, advertising, media planning, and communication in Nepal."
+        title="Insights | Ideas, Perspectives & Inspiration — Infinity Advertising"
+        description="Explore sample editorial perspectives on branding, creative strategy, integrated advertising, and visual communication from Infinity Advertising Pvt. Ltd."
         canonicalPath="/insights"
       />
 
-      {/* Hero Section */}
-      <section className="relative pt-12 pb-16 lg:pt-20 lg:pb-24 bg-gradient-to-b from-brand-light/60 via-white to-white overflow-hidden">
-        <InfinityBackground variant="hero" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <nav className="flex items-center space-x-2 text-xs font-semibold text-brand-charcoal/60 mb-6" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-brand-blue transition-colors">Home</Link>
+      {/* =================================================================== */}
+      {/* HERO SECTION                                                        */}
+      {/* =================================================================== */}
+      <section className="pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-brand-light-gray/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav
+            className="flex items-center space-x-2 text-xs font-medium text-brand-charcoal/55 mb-10"
+            aria-label="Breadcrumb"
+          >
+            <Link to="/" className="hover:text-brand-blue transition-colors">
+              Home
+            </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-brand-blue">Insights</span>
+            <span className="text-brand-charcoal font-semibold">Insights</span>
           </nav>
 
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-blue/10 border border-brand-blue/20 text-brand-blue text-xs font-bold tracking-wide mb-4">
-              <BookOpen className="w-3.5 h-3.5 text-brand-cyan" />
-              <span>Thought Leadership & Industry Trends</span>
+          <div className="animate-fade-up flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <div className="max-w-3xl space-y-5">
+              <div className="flex items-center space-x-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-blue">
+                <span className="w-8 h-[1px] bg-brand-blue" />
+                <span>INSIGHTS</span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[4rem] font-extrabold text-brand-charcoal tracking-[-0.03em] leading-[1.08]">
+                Ideas, Perspectives & Inspiration.
+              </h1>
+
+              <p className="text-base sm:text-xl text-brand-charcoal/75 leading-relaxed max-w-2xl">
+                Thoughts on creativity, brand communication, strategic planning, and advertising execution.
+              </p>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-brand-charcoal tracking-tight leading-tight">
-              Ideas. Perspectives.{' '}
-              <span className="text-gradient">Inspiration.</span>
-            </h1>
-
-            <p className="mt-6 text-lg sm:text-xl text-brand-charcoal-light leading-relaxed">
-              Explore ideas, creative perspectives and insights from the world of branding, advertising and communication.
-            </p>
+            <div className="p-5 bg-[#F2F4F6] border-l-2 border-brand-blue max-w-sm text-xs text-brand-charcoal/75 leading-relaxed">
+              <span className="font-bold text-brand-charcoal block mb-1">
+                Sample Editorial Archive
+              </span>
+              The essays below are clearly labeled sample perspectives ready to be updated with future agency publications and news.
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Main Content Section */}
-      <section className="pb-28">
+      {/* =================================================================== */}
+      {/* FEATURED ESSAY & EDITORIAL GRID                                     */}
+      {/* =================================================================== */}
+      <section className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Featured Article Card */}
+          {/* Featured Article (shown in default unfiltered state) */}
           {featuredArticle && selectedCategory === 'All' && !searchQuery && (
-            <div className="mb-16">
-              <div className="text-xs font-bold uppercase tracking-wider text-brand-blue mb-4 flex items-center space-x-2">
-                <Sparkles className="w-3.5 h-3.5 text-brand-cyan" />
-                <span>Featured Perspective</span>
-              </div>
-
+            <Reveal>
               <Link
                 to={`/insights/${featuredArticle.slug}`}
-                className="group block rounded-3xl overflow-hidden bg-brand-light/60 border border-brand-light-gray hover:border-brand-blue/30 shadow-card hover:shadow-brand transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pb-16 mb-14 border-b border-brand-light-gray"
               >
-                <div className="lg:col-span-6 relative aspect-[16/10] lg:h-full overflow-hidden bg-brand-charcoal/5">
+                <div className="lg:col-span-7 relative aspect-[16/10] overflow-hidden rounded-sm bg-[#F2F4F6] border border-brand-light-gray">
                   <img
                     src={featuredArticle.image}
                     alt={featuredArticle.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                   />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 rounded-full bg-brand-blue text-white text-[11px] font-bold shadow-sm">
-                      {featuredArticle.category}
-                    </span>
-                  </div>
                 </div>
 
-                <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 space-y-4">
-                  <div className="flex items-center space-x-3 text-xs text-brand-charcoal/60">
-                    <span className="flex items-center space-x-1">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{featuredArticle.readTime}</span>
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center space-x-1">
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{featuredArticle.publishDate}</span>
-                    </span>
+                <div className="lg:col-span-5 space-y-5">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-widest">
+                    <span className="text-brand-blue">{featuredArticle.category}</span>
+                    <span className="text-brand-charcoal/25">•</span>
+                    <span className="text-brand-charcoal/55">{featuredArticle.publishDate}</span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal group-hover:text-brand-blue transition-colors leading-snug">
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-charcoal group-hover:text-brand-blue transition-colors leading-[1.15]">
                     {featuredArticle.title}
                   </h2>
 
@@ -128,132 +117,147 @@ export const InsightsPage: React.FC = () => {
                     {featuredArticle.summary}
                   </p>
 
-                  <div className="pt-2">
-                    <span className="inline-flex items-center space-x-2 text-sm font-bold text-brand-blue group-hover:text-brand-cyan transition-colors">
-                      <span>Read Full Article</span>
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </span>
+                  <div className="pt-2 inline-flex items-center space-x-2 text-sm font-semibold text-brand-charcoal border-b border-brand-charcoal pb-1 group-hover:text-brand-blue group-hover:border-brand-blue transition-colors">
+                    <span>Read Perspective</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </div>
                 </div>
               </Link>
-            </div>
+            </Reveal>
           )}
 
-          {/* Search & Category Filter Controls */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-10 pb-6 border-b border-brand-light-gray">
-            
-            {/* Category Filter Tabs */}
-            <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+          {/* Filter & Search Bar */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-12 border-b border-brand-light-gray">
+            <div
+              className="flex flex-wrap items-center gap-x-5 gap-y-3"
+              role="tablist"
+              aria-label="Insight Categories"
+            >
               {categories.map((cat) => {
                 const isActive = selectedCategory === cat;
                 return (
                   <button
                     key={cat}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => {
                       setSelectedCategory(cat);
                       setVisibleCount(6);
                     }}
-                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all shrink-0 ${
+                    className={`relative pb-1.5 text-xs sm:text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-brand-charcoal text-white shadow-card'
-                        : 'bg-brand-light text-brand-charcoal/70 hover:bg-brand-light-gray hover:text-brand-charcoal'
+                        ? 'text-brand-blue font-semibold'
+                        : 'text-brand-charcoal/60 hover:text-brand-charcoal'
                     }`}
                   >
-                    {cat}
+                    <span>{cat}</span>
+                    <span
+                      className={`absolute left-0 right-0 bottom-0 h-[2px] bg-brand-blue transition-transform duration-200 origin-left ${
+                        isActive ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
                   </button>
                 );
               })}
             </div>
 
-            {/* Search Input */}
-            <div className="relative min-w-[260px]">
-              <Search className="w-4 h-4 text-brand-charcoal/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative w-full lg:w-64 shrink-0">
+              <Search className="w-4 h-4 text-brand-charcoal/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search articles & topics..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-full text-xs bg-brand-light/60 border border-brand-light-gray focus:outline-none focus:bg-white focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all"
+                placeholder="Search insights..."
+                aria-label="Search insights"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-[#F2F4F6] border border-brand-light-gray rounded-sm focus:outline-none focus:bg-white focus:border-brand-blue transition-colors"
               />
             </div>
           </div>
 
-          {/* Articles Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayedArticles.map((article) => {
-              return (
-                <Link
-                  key={article.id}
-                  to={`/insights/${article.slug}`}
-                  className="group block rounded-3xl overflow-hidden bg-brand-light/50 border border-brand-light-gray hover:border-brand-blue/30 shadow-card hover:shadow-brand transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] overflow-hidden bg-brand-charcoal/5">
-                      <img
-                        src={article.image}
-                        alt={article.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute top-4 left-4">
-                        <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-brand-charcoal text-[11px] font-bold shadow-sm">
-                          {article.category}
-                        </span>
+          {/* Editorial Articles Grid */}
+          {displayedArticles.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+              {displayedArticles.map((article, index) => (
+                <Reveal key={article.id} delay={(index % 3) * 60}>
+                  <article className="group flex flex-col justify-between h-full">
+                    <div className="space-y-4">
+                      <Link
+                        to={`/insights/${article.slug}`}
+                        className="block relative aspect-[16/10] overflow-hidden rounded-sm bg-[#F2F4F6] border border-brand-light-gray"
+                      >
+                        <img
+                          src={article.image}
+                          alt={article.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        />
+                        {article.isSample && (
+                          <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-brand-charcoal/90 text-white text-[10px] font-semibold uppercase tracking-wider">
+                            Sample Content
+                          </span>
+                        )}
+                      </Link>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest">
+                          <span className="text-brand-blue">{article.category}</span>
+                          <span className="text-brand-charcoal/45 font-mono normal-case tracking-normal">
+                            {article.readTime}
+                          </span>
+                        </div>
+
+                        <h2 className="text-lg font-bold text-brand-charcoal leading-snug">
+                          <Link
+                            to={`/insights/${article.slug}`}
+                            className="hover:text-brand-blue transition-colors"
+                          >
+                            {article.title}
+                          </Link>
+                        </h2>
+
+                        <p className="text-sm text-brand-charcoal/70 line-clamp-2 leading-relaxed">
+                          {article.summary}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="p-6">
-                      <div className="flex items-center space-x-2 text-[11px] text-brand-charcoal/60 mb-2">
-                        <span className="flex items-center space-x-1">
-                          <Clock className="w-3 h-3" />
-                          <span>{article.readTime}</span>
-                        </span>
-                        <span>•</span>
-                        <span>{article.publishDate}</span>
-                      </div>
-
-                      <h2 className="text-lg font-bold text-brand-charcoal group-hover:text-brand-blue transition-colors line-clamp-2 leading-snug">
-                        {article.title}
-                      </h2>
-
-                      <p className="mt-2.5 text-xs sm:text-sm text-brand-charcoal/70 line-clamp-2 leading-relaxed">
-                        {article.summary}
-                      </p>
+                    <div className="pt-4 mt-4 border-t border-brand-light-gray flex items-center justify-between text-xs">
+                      <span className="text-brand-charcoal/50">{article.publishDate}</span>
+                      <Link
+                        to={`/insights/${article.slug}`}
+                        className="inline-flex items-center space-x-1 font-semibold text-brand-charcoal hover:text-brand-blue transition-colors"
+                      >
+                        <span>Read More</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
                     </div>
-                  </div>
-
-                  <div className="px-6 pb-6 pt-2 flex items-center justify-between text-xs font-bold text-brand-blue group-hover:text-brand-cyan transition-colors">
-                    <span>Read Article</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {filteredArticles.length === 0 && (
-            <div className="text-center py-16 text-sm text-brand-charcoal/60">
-              No articles found matching "{searchQuery}".
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="py-16 text-center text-sm text-brand-charcoal/60 border border-brand-light-gray bg-[#F2F4F6]/40">
+              No perspectives found matching "{searchQuery}".
             </div>
           )}
 
-          {/* Load More Button */}
+          {/* Load More */}
           {visibleCount < filteredArticles.length && (
-            <div className="text-center pt-12">
+            <div className="pt-12 text-center">
               <button
                 type="button"
-                onClick={() => setVisibleCount(prev => prev + 6)}
-                className="px-8 py-3.5 rounded-full bg-white border border-brand-light-gray hover:border-brand-blue text-brand-charcoal text-xs font-bold hover:shadow-card transition-all"
+                onClick={() => setVisibleCount((prev) => prev + 6)}
+                className="px-7 py-3 rounded-full border border-brand-charcoal/25 text-xs font-semibold text-brand-charcoal hover:border-brand-blue hover:text-brand-blue transition-colors"
               >
-                Load More Articles
+                Load More Perspectives
               </button>
             </div>
           )}
-
         </div>
       </section>
-
     </div>
   );
 };
+
+export default InsightsPage;
